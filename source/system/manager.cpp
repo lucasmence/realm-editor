@@ -22,11 +22,20 @@ Manager::Manager(bool noSplash, const std::string &gamePath)
     this->window->setPosition(sf::Vector2i(0, 0));
     this->canvas = std::make_shared<sf::View>();
     this->minimapView = std::make_shared<sf::View>();
-    ImGui::SFML::Init(*this->window);
+    ImGui::SFML::Init(*this->window, false);
     GrimsolfTheme::apply();
 
     this->font = std::shared_ptr<sf::Font>(new sf::Font);
     this->font->loadFromFile(this->constant.fontFilePath);
+
+    ImGuiIO &io = ImGui::GetIO();
+    ImFont *imguiFont = nullptr;
+    if (!this->constant.fontFilePath.empty() && boost::filesystem::is_regular_file(this->constant.fontFilePath))
+        imguiFont = io.Fonts->AddFontFromFileTTF(this->constant.fontFilePath.c_str(), 16.f);
+    if (imguiFont == nullptr)
+        imguiFont = io.Fonts->AddFontDefault();
+    io.FontDefault = imguiFont;
+    ImGui::SFML::UpdateFontTexture();
     this->icon.loadFromFile("realm-editor.png");
     if (this->icon.getSize().x > 0 && this->icon.getSize().y > 0)
         this->window->setIcon(this->icon.getSize().x, this->icon.getSize().y, this->icon.getPixelsPtr());
@@ -1479,14 +1488,24 @@ void Manager::renderSplash()
     float w = static_cast<float>(winSize.x);
     float h = static_cast<float>(winSize.y);
 
+    const ImVec4 *colors = ImGui::GetStyle().Colors;
+    sf::Color backgroundColor = colors[ImGuiCol_WindowBg];
+    sf::Color accent = colors[ImGuiCol_CheckMark];
+    sf::Color cardFill = colors[ImGuiCol_TitleBgActive];
+    sf::Color cardBorder = colors[ImGuiCol_Border];
+    sf::Color titleColor = colors[ImGuiCol_Text];
+    sf::Color mutedColor = colors[ImGuiCol_TextDisabled];
+    sf::Color dividerColor = colors[ImGuiCol_Separator];
+    sf::Color trackColor = colors[ImGuiCol_FrameBg];
+
     
     sf::RectangleShape background(sf::Vector2f(w, h));
-    background.setFillColor(sf::Color(18, 18, 18));
+    background.setFillColor(backgroundColor);
     this->window->draw(background);
 
     
     sf::RectangleShape accentLine(sf::Vector2f(w, 3.f));
-    accentLine.setFillColor(sf::Color(235, 235, 235));
+    accentLine.setFillColor(accent);
     this->window->draw(accentLine);
 
     
@@ -1494,9 +1513,9 @@ void Manager::renderSplash()
     float cardHeight = 320.f;
     sf::RectangleShape card(sf::Vector2f(cardWidth, cardHeight));
     card.setPosition(w / 2.f - cardWidth / 2.f, h / 2.f - cardHeight / 2.f);
-    card.setFillColor(sf::Color(24, 24, 24));
+    card.setFillColor(cardFill);
     card.setOutlineThickness(1.f);
-    card.setOutlineColor(sf::Color(70, 70, 70));
+    card.setOutlineColor(cardBorder);
     this->window->draw(card);
 
     
@@ -1515,7 +1534,7 @@ void Manager::renderSplash()
     titleText.setString("realm-editor");
     titleText.setCharacterSize(32);
     titleText.setStyle(sf::Text::Bold);
-    titleText.setFillColor(sf::Color(255, 255, 255));
+    titleText.setFillColor(titleColor);
     sf::FloatRect titleBounds = titleText.getLocalBounds();
     titleText.setOrigin(titleBounds.left + titleBounds.width / 2.f, titleBounds.top + titleBounds.height / 2.f);
     titleText.setPosition(w / 2.f, h / 2.f - 25.f);
@@ -1526,7 +1545,7 @@ void Manager::renderSplash()
     versionText.setFont(*this->font);
     versionText.setString(this->buildVersion);
     versionText.setCharacterSize(16);
-    versionText.setFillColor(sf::Color(140, 140, 140));
+    versionText.setFillColor(mutedColor);
     sf::FloatRect verBounds = versionText.getLocalBounds();
     versionText.setOrigin(verBounds.left + verBounds.width / 2.f, verBounds.top + verBounds.height / 2.f);
     versionText.setPosition(w / 2.f, h / 2.f + 10.f);
@@ -1534,7 +1553,7 @@ void Manager::renderSplash()
 
     
     sf::RectangleShape divider(sf::Vector2f(200.f, 1.f));
-    divider.setFillColor(sf::Color(100, 100, 100));
+    divider.setFillColor(dividerColor);
     divider.setPosition(w / 2.f - 100.f, h / 2.f + 40.f);
     this->window->draw(divider);
 
@@ -1543,7 +1562,7 @@ void Manager::renderSplash()
     creditText.setFont(*this->font);
     creditText.setString("https://pleroma-studios.mence.dev");
     creditText.setCharacterSize(14);
-    creditText.setFillColor(sf::Color(140, 140, 140));
+    creditText.setFillColor(mutedColor);
     sf::FloatRect creditBounds = creditText.getLocalBounds();
     creditText.setOrigin(creditBounds.left + creditBounds.width / 2.f, creditBounds.top + creditBounds.height / 2.f);
     creditText.setPosition(w / 2.f, h / 2.f + 65.f);
@@ -1557,7 +1576,7 @@ void Manager::renderSplash()
     loadingText.setFont(*this->font);
     loadingText.setString("Loading...");
     loadingText.setCharacterSize(12);
-    loadingText.setFillColor(sf::Color(120, 120, 120));
+    loadingText.setFillColor(mutedColor);
     sf::FloatRect loadBounds = loadingText.getLocalBounds();
     loadingText.setOrigin(loadBounds.left + loadBounds.width / 2.f, loadBounds.top + loadBounds.height / 2.f);
     loadingText.setPosition(w / 2.f, h / 2.f + 105.f);
@@ -1565,13 +1584,13 @@ void Manager::renderSplash()
 
     
     sf::RectangleShape progressBg(sf::Vector2f(200.f, 4.f));
-    progressBg.setFillColor(sf::Color(45, 45, 45));
+    progressBg.setFillColor(trackColor);
     progressBg.setPosition(w / 2.f - 100.f, h / 2.f + 120.f);
     this->window->draw(progressBg);
 
     
     sf::RectangleShape progressFill(sf::Vector2f(200.f * progress, 4.f));
-    progressFill.setFillColor(sf::Color(235, 235, 235));
+    progressFill.setFillColor(accent);
     progressFill.setPosition(w / 2.f - 100.f, h / 2.f + 120.f);
     this->window->draw(progressFill);
 }
