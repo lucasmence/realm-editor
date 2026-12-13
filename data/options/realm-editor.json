@@ -8,7 +8,7 @@
         128,
         256
     ],
-    "font-file-path": "font/osd_mono.ttf",
+    "font-file-path": "font/8bitoperator_jve.ttf",
     "game-version": "",
     "grid-size": [
         16,
@@ -17,7 +17,7 @@
         128,
         256
     ],
-    "hud-theme": "Wine",
+    "hud-theme": "Grimsolf",
     "minimap-size": [
         0.74,
         0.9,
