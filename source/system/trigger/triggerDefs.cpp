@@ -358,7 +358,7 @@ const std::vector<TriggerTypeDef> GUI_ACTION_DEFS =
     T("unit-unhide", "Reveal a hidden unit", PT({
         P("strings", 0, "Unit name", "string", true)
     })),
-    T("add-sfx", "Play a special effect", PT({
+    T("add-vfx", "Play a special effect", PT({
         P("strings", 0, "Effect path", "string", true),
         P("floats", 0, "Position X", "float", false),
         P("floats", 1, "Position Y", "float", false),
@@ -536,7 +536,7 @@ const std::vector<TriggerTypeDef> GUI_ACTION_DEFS =
         P("strings", 0, "Unit name", "string", true),
         P("integers", 0, "Hotkey (extra)", "int", false)
     })),
-    T("add-environment-sfx", "Spawn an environment with particles", PT({
+    T("add-environment-vfx", "Spawn an environment with particles", PT({
         P("strings", 0, "Environment path", "string", true),
         P("strings", 1, "Variable", "string", false),
         P("floats", 0, "Position X", "float", true),
@@ -550,7 +550,7 @@ const std::vector<TriggerTypeDef> GUI_ACTION_DEFS =
         P("floats", 3, "Particle size", "float", false),
         P("floats", 4, "Particle speed", "float", false)
     })),
-    T("add-environment-sfx-region", "Spawn an environment with particles in a region", PT({
+    T("add-environment-vfx-region", "Spawn an environment with particles in a region", PT({
         P("strings", 0, "Environment path", "string", true),
         P("strings", 1, "Variable", "string", false),
         P("strings", 2, "Region index (name or number)", "string", true),
