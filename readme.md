@@ -15,7 +15,7 @@ More experienced C++ developers will notice some anti-patterns along the way; be
 
 It is currently compatible with the following projects:
 
-- [Boltcraft 2](https://lucasmence.itch.io/boltcraft-ii-redux-edition)
+- [Boltcraft 2](https://lucasmence.itch.io/boltcraft-ii)
 - [Boltcraft](https://store.steampowered.com/app/2005930/Boltcraft/)
 - [Protocol Undeath](https://lucasmence.itch.io/protocol-undeath)
 
