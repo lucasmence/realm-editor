@@ -448,6 +448,9 @@ const std::vector<TriggerTypeDef> GUI_ACTION_DEFS =
     T("unit-stop-follower", "Stop a unit from following the unit it is bound to", PT({
         P("strings", 0, "Follower unit (variable or name)", "string", true)
     })),
+    T("unit-add-interaction", "Add or replace the interaction document of a unit (defaults to the interacting unit)", PT({
+        P("strings", 0, "Interaction path inside data/interactions without .yaml (e.g. \"nibbos/adam\")", "string", true)
+    })),
     T("unit-move-region", "Make a unit move to a region", PT({
         P("strings", 0, "Unit name", "string", true),
         P("strings", 1, "Region index (name or number)", "string", true)
