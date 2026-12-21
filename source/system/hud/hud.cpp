@@ -455,12 +455,12 @@ bool Hud::setEditValue(std::string editName, std::string value)
 	else if (editName == "edtMapSizeX")
 	{
 		if (!this->locked)
-			this->manager->map->data.size.x = atoi(value.c_str());
+			this->manager->map->data.size.x = editorRoundSizeUpToGrid(atoi(value.c_str()));
 	}
 	else if (editName == "edtMapSizeY")
 	{
 		if (!this->locked)
-			this->manager->map->data.size.y = atoi(value.c_str());
+			this->manager->map->data.size.y = editorRoundSizeUpToGrid(atoi(value.c_str()));
 	}
 	else if (editName == "edtMapName") {
 		this->mapName = value;
@@ -1151,6 +1151,20 @@ std::list<MapObjectField> Hud::getExtraEditValuesByType()
 {
 	std::list<MapObjectField> fields = {};
 	std::vector<ImguiEditValue> extraValues = this->getExtraEditsValue();
+
+	if (this->manager->palette->type == PaletteType::ptPortal)
+	{
+		for (int index = 0; index < (int)extraValues.size() && index < (int)this->extraFieldOrigins.size(); index++)
+		{
+			if (this->extraFieldOrigins[index] != "width" && this->extraFieldOrigins[index] != "height")
+				continue;
+			int maxValue = (index < (int)this->extraFieldMaxValues.size()) ? this->extraFieldMaxValues[index] : 99999;
+			int aligned = editorRoundSizeToGrid(extraValues[index].integer, maxValue);
+			extraValues[index].integer = aligned;
+			extraValues[index].string = boost::lexical_cast<std::string>(aligned);
+			strncpy(imguiExtraFields[index], extraValues[index].string.c_str(), sizeof(imguiExtraFields[index]) - 1);
+		}
+	}
 
 	switch (this->manager->palette->type)
 	{
@@ -2603,14 +2617,19 @@ void Hud::renderPropertyEditFields(bool readOnly)
 			case EditType::etInteger:
 			{
 				int val = atoi(imguiExtraFields[index]);
+				const bool gridAligned = this->manager->palette->type == PaletteType::ptPortal &&
+					index < (int)this->extraFieldOrigins.size() &&
+					(this->extraFieldOrigins[index] == "width" || this->extraFieldOrigins[index] == "height");
 				ImGui::PushItemWidth(80);
 				if (readOnly)
 					ImGui::Text("%d", val);
-				else if (ImGui::InputInt(fieldId.c_str(), &val, 0, 0))
+				else if (ImGui::InputInt(fieldId.c_str(), &val, gridAligned ? editorGridSize : 0, 0))
 				{
 					if (this->extraFieldMaxValues[index] > 0 && val > this->extraFieldMaxValues[index])
 						val = this->extraFieldMaxValues[index];
 					if (val < 0) val = 0;
+					if (gridAligned)
+						val = editorRoundSizeToGrid(val, this->extraFieldMaxValues[index]);
 					strncpy(imguiExtraFields[index], boost::lexical_cast<std::string>(val).c_str(), sizeof(imguiExtraFields[index]) - 1);
 				}
 				ImGui::PopItemWidth();
@@ -2850,31 +2869,18 @@ bool Hud::updatePortalResize(sf::Vector2f cursor)
 	if (!this->isPortalResizeable(this->itemModelSelected))
 		return false;
 
-	float left = this->portalResizeAnchor.x;
-	float top = this->portalResizeAnchor.y;
-	float right = this->portalResizeAnchor.x;
-	float bottom = this->portalResizeAnchor.y;
+	const float anchorX = this->portalResizeAnchor.x;
+	const float anchorY = this->portalResizeAnchor.y;
+	const bool moveLeft = (this->portalResizeHandle == 0 || this->portalResizeHandle == 2);
+	const bool moveTop = (this->portalResizeHandle == 0 || this->portalResizeHandle == 1);
 
-	switch (this->portalResizeHandle)
-	{
-		case 0: left = cursor.x; top = cursor.y; break;
-		case 1: right = cursor.x; top = cursor.y; break;
-		case 2: left = cursor.x; bottom = cursor.y; break;
-		default: right = cursor.x; bottom = cursor.y; break;
-	}
+	int width = editorRoundSizeToGrid((int)std::round(moveLeft ? anchorX - cursor.x : cursor.x - anchorX));
+	int height = editorRoundSizeToGrid((int)std::round(moveTop ? anchorY - cursor.y : cursor.y - anchorY));
 
-	if (right < left)
-		std::swap(left, right);
-	if (bottom < top)
-		std::swap(top, bottom);
+	float left = moveLeft ? anchorX - width : anchorX;
+	float top = moveTop ? anchorY - height : anchorY;
 
-	const float minimumSize = 8.f;
-	if (right - left < minimumSize)
-		right = left + minimumSize;
-	if (bottom - top < minimumSize)
-		bottom = top + minimumSize;
-
-	sf::Vector2f size(right - left, bottom - top);
+	sf::Vector2f size((float)width, (float)height);
 	sf::Vector2f origin = this->itemModelSelected->shape->getOrigin();
 
 	std::static_pointer_cast<sf::RectangleShape>(this->itemModelSelected->shape)->setSize(size);
@@ -2896,8 +2902,8 @@ bool Hud::portalResizeCommit()
 			continue;
 
 		sf::FloatRect bounds = object.model->getGlobalBounds();
-		int width = (int)bounds.width;
-		int height = (int)bounds.height;
+		int width = editorRoundSizeToGrid((int)std::round(bounds.width));
+		int height = editorRoundSizeToGrid((int)std::round(bounds.height));
 		bool updated = false;
 
 		for (auto& field : object.fields)
@@ -3433,17 +3439,24 @@ void Hud::imguiRenderPreferencesWindow()
 	ImGui::Text("Width");
 	ImGui::SameLine();
 	ImGui::PushItemWidth(100);
-	if (ImGui::InputInt("##prefMapSx", &mapSizeX, 0, 0))
-		this->manager->map->data.size.x = std::max(0, std::min(99999, mapSizeX));
+	if (ImGui::InputInt("##prefMapSx", &mapSizeX, editorGridSize, editorGridSize))
+	{
+		mapSizeX = editorRoundSizeToGrid(std::max(0, std::min(99999, mapSizeX)));
+		this->manager->map->data.size.x = mapSizeX;
+	}
 	ImGui::PopItemWidth();
 
 	ImGui::SameLine();
 	ImGui::Text("Height");
 	ImGui::SameLine();
 	ImGui::PushItemWidth(100);
-	if (ImGui::InputInt("##prefMapSy", &mapSizeY, 0, 0))
-		this->manager->map->data.size.y = std::max(0, std::min(99999, mapSizeY));
+	if (ImGui::InputInt("##prefMapSy", &mapSizeY, editorGridSize, editorGridSize))
+	{
+		mapSizeY = editorRoundSizeToGrid(std::max(0, std::min(99999, mapSizeY)));
+		this->manager->map->data.size.y = mapSizeY;
+	}
 	ImGui::PopItemWidth();
+	ImGui::TextDisabled("Width and height use multiples of %d px", editorGridSize);
 
 	
 	ImGui::Separator();

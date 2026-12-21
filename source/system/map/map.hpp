@@ -9,6 +9,37 @@
 
 enum class MapObjectType {motTerrain, motProp, motEnvironment, motUnit, motMerchant, motPortal, motItem};
 
+static const int editorGridSize = 64;
+static const int editorMapDefaultSize = 3008; // 47 * 64, first multiple of 64 above 3000
+
+inline int editorRoundSizeToGrid(int value, int maxValue = 99999)
+{
+	int maxAligned = (maxValue / editorGridSize) * editorGridSize;
+	if (maxAligned < editorGridSize)
+		maxAligned = editorGridSize;
+	if (value <= 0)
+		return editorGridSize;
+	int snapped = ((value + editorGridSize / 2) / editorGridSize) * editorGridSize;
+	if (snapped < editorGridSize)
+		snapped = editorGridSize;
+	if (snapped > maxAligned)
+		snapped = maxAligned;
+	return snapped;
+}
+
+inline int editorRoundSizeUpToGrid(int value, int maxValue = 99999)
+{
+	int maxAligned = (maxValue / editorGridSize) * editorGridSize;
+	if (maxAligned < editorGridSize)
+		maxAligned = editorGridSize;
+	if (value <= editorGridSize)
+		return editorGridSize;
+	int snapped = ((value + editorGridSize - 1) / editorGridSize) * editorGridSize;
+	if (snapped > maxAligned)
+		snapped = maxAligned;
+	return snapped;
+}
+
 class Manager;
 class Model;
 
@@ -70,7 +101,7 @@ struct MapData
 {
 	std::string name = "", version = "1.00", music = "none", musicNight = "", weatherName = "", particles = "none";
 	float weatherChance = 0.f;
-	sf::Vector2i size = sf::Vector2i(3000, 3000);
+	sf::Vector2i size = sf::Vector2i(editorMapDefaultSize, editorMapDefaultSize);
 	MapObjectUnit textureBackground = MapObjectUnit{ MapObjectType::motTerrain, sf::Vector2f(-200.f, -200.f), 0.f, nullptr, {} };
 
 	std::list<std::string> terrainLayers;

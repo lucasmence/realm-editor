@@ -722,8 +722,8 @@ bool Map::loadMapAfter()
 
 	this->manager->hud->showMessage("Loading map...");
 
-	this->data.size.x = this->file.value("map-size-x", 3000);
-	this->data.size.y = this->file.value("map-size-y", 3000);
+	this->data.size.x = editorRoundSizeUpToGrid(this->file.value("map-size-x", editorMapDefaultSize));
+	this->data.size.y = editorRoundSizeUpToGrid(this->file.value("map-size-y", editorMapDefaultSize));
 	this->data.music = this->file.value("music", "entrance");
 	this->data.musicNight = this->file.contains("music-night") && this->file["music-night"].is_string() ? this->file["music-night"].get<std::string>() : "";
 	this->data.particles = this->file.value("particles", "");
@@ -888,7 +888,7 @@ bool Map::newMap()
 
 	this->filename = "";
 	this->dirty = false;
-	this->data.size = sf::Vector2i(3000, 3000);
+	this->data.size = sf::Vector2i(editorMapDefaultSize, editorMapDefaultSize);
 	this->data.name = "map";
 	this->data.music = "none";
 	this->data.musicNight = "";
