@@ -50,7 +50,8 @@ const std::vector<TriggerTypeDef> GUI_EVENT_DEFS =
     })),
     T("item-dropped", "When an item is dropped", PT({})),
     T("item-picked", "When an item is picked up", PT({})),
-    T("start-cutscene", "Start a cutscene (cinematic sequence rendered in menu mode)", PT({}))
+    T("start-cutscene", "Start a cutscene (cinematic sequence rendered in menu mode)", PT({})),
+    T("game-ends", "When the current mini-game ends its rounds", PT({}))
 };
 
 // ===========================================================================
@@ -133,6 +134,10 @@ const std::vector<TriggerTypeDef> GUI_CONDITION_DEFS =
     })),
     T("unit-check-casted-ability", "Unit last cast a specific ability", PT({
         P("integers", 0, "Ability index", "int", true)
+    })),
+    T("game-result", "A mini-game ended with a specific result", PT({
+        P("strings", 0, "Game name (ex: thimblerig)", "string", true),
+        P("booleans", 0, "Expected result (true = win, false = lose)", "bool", true)
     }))
 };
 
@@ -687,7 +692,10 @@ const std::vector<TriggerTypeDef> GUI_ACTION_DEFS =
     T("daytime-set", "Set the daytime hour (0-24). Reads floats[0]; integerValue is accepted as a fallback", PT({
         P("floats", 0, "Hour (0.0 - 23.99)", "float", true)
     })),
-    T("worldgraph-clear", "Clear the world map graph (rebuilt on the next map load)", PT({}))
+    T("worldgraph-clear", "Clear the world map graph (rebuilt on the next map load)", PT({})),
+    T("game-start", "Start a mini-game", PT({
+        P("strings", 0, "Game name (ex: thimblerig)", "string", true)
+    }))
 };
 
 
