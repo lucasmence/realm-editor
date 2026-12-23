@@ -3036,12 +3036,19 @@ void TriggerEditor::renderGuiPopup()
         std::string filter = this->guiPopup.search;
         boost::to_lower(filter);
 
+        const auto searchText = [](const TriggerTypeDef &def) -> std::string
+        {
+            std::string hay = def.description + " " + def.key;
+            for (const auto &p : def.params)
+                hay += " " + p.label;
+            boost::to_lower(hay);
+            return hay;
+        };
+
         int visibleCount = 0;
         for (const auto &def : defs)
         {
-            std::string hay = def.description + " " + def.key;
-            std::string low = hay;
-            boost::to_lower(low);
+            std::string low = searchText(def);
             if (filter.empty() || low.find(filter) != std::string::npos)
                 ++visibleCount;
         }
@@ -3051,9 +3058,7 @@ void TriggerEditor::renderGuiPopup()
         ImGui::BeginChild("##gui-type-list", ImVec2(0, listHeight), true);
         for (const auto &def : defs)
         {
-            std::string haystack = def.description + " " + def.key;
-            std::string lower = haystack;
-            boost::to_lower(lower);
+            std::string lower = searchText(def);
             if (!filter.empty() && lower.find(filter) == std::string::npos)
                 continue;
 
