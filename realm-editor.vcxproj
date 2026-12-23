@@ -9,7 +9,7 @@
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
-    <ProjectGuid>{4474B195-1163-4460-8FDB-B1DFC0BBD965}</ProjectGuid>
+    <ProjectGuid>{B1E6C4A7-3D8F-4E9B-A2C5-6F0D7E8A9B3C}</ProjectGuid>
     <RootNamespace>realm_editor</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
     <ProjectName>realm-editor</ProjectName>
@@ -66,6 +66,11 @@
     <ClCompile Include="source\system\external\imgui\imgui_widgets.cpp" />
     <ClCompile Include="source\system\external\RichText\RichText.cpp" />
     <ClCompile Include="source\system\hud\hud.cpp" />
+    <ClCompile Include="source\system\spriteFusion\spriteFusion.cpp" />
+    <ClCompile Include="source\system\spriteFusion\spriteFusionApp.cpp" />
+    <ClCompile Include="source\system\trigger\triggerApp.cpp" />
+    <ClCompile Include="source\system\trigger\triggerDefs.cpp" />
+    <ClCompile Include="source\system\trigger\triggerEditor.cpp" />
     <ClCompile Include="source\system\library\json.cpp" />
     <ClCompile Include="source\system\library\position.cpp" />
     <ClCompile Include="source\system\library\toolLaunch.cpp" />
@@ -91,6 +96,12 @@
     <ClInclude Include="source\system\external\nlohmann\json.hpp" />
     <ClInclude Include="source\system\external\RichText\RichText.hpp" />
     <ClInclude Include="source\system\hud\hud.hpp" />
+    <ClInclude Include="source\system\grimsolfTheme.hpp" />
+    <ClInclude Include="source\system\spriteFusion\spriteFusion.hpp" />
+    <ClInclude Include="source\system\spriteFusion\spriteFusionApp.hpp" />
+    <ClInclude Include="source\system\trigger\triggerApp.hpp" />
+    <ClInclude Include="source\system\trigger\triggerDefs.hpp" />
+    <ClInclude Include="source\system\trigger\triggerEditor.hpp" />
     <ClInclude Include="source\system\library\json.hpp" />
     <ClInclude Include="source\system\library\position.hpp" />
     <ClInclude Include="source\system\library\toolLaunch.hpp" />

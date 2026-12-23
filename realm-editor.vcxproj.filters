@@ -65,6 +65,21 @@
     <ClCompile Include="source\system\hud\hud.cpp">
       <Filter>hud</Filter>
     </ClCompile>
+    <ClCompile Include="source\system\spriteFusion\spriteFusion.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\system\spriteFusion\spriteFusionApp.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\system\trigger\triggerApp.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\system\trigger\triggerDefs.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\system\trigger\triggerEditor.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="source\system\text\label.cpp">
       <Filter>text</Filter>
     </ClCompile>
@@ -120,6 +135,24 @@
     </ClInclude>
     <ClInclude Include="source\system\hud\hud.hpp">
       <Filter>hud</Filter>
+    </ClInclude>
+    <ClInclude Include="source\system\grimsolfTheme.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\system\spriteFusion\spriteFusion.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\system\spriteFusion\spriteFusionApp.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\system\trigger\triggerApp.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\system\trigger\triggerDefs.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\system\trigger\triggerEditor.hpp">
+      <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\system\text\label.hpp">
       <Filter>text</Filter>
